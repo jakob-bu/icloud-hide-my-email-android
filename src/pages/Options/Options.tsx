@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './Options.css';
-import { useBrowserStorageState } from '../../hooks';
+import { useBrowserStorageState, useIsAndroid } from '../../hooks';
 import ICloudClient, { PremiumMailSettings } from '../../iCloudClient';
 import {
   Spinner,
@@ -160,32 +160,35 @@ const AutofillForm = () => {
     'iCloudHmeOptions',
     DEFAULT_STORE.iCloudHmeOptions
   );
+  const isAndroid = useIsAndroid();
 
   return (
     <form className="space-y-3">
-      {Object.entries(options.autofill).map(([key, value]) => (
-        <div className="flex items-center mb-3" key={key}>
-          <input
-            onChange={() =>
-              setOptions({
-                ...options,
-                autofill: { ...options.autofill, [key]: !value },
-              })
-            }
-            checked={value}
-            id={`checkbox-${key}`}
-            type="checkbox"
-            name={`checkbox-${key}`}
-            className="cursor-pointer w-4 h-4 accent-gray-900 hover:accent-gray-500"
-          />
-          <label
-            htmlFor={`checkbox-${key}`}
-            className="cursor-pointer ml-2 text-gray-900"
-          >
-            {startCase(key)}
-          </label>
-        </div>
-      ))}
+      {Object.entries(options.autofill)
+        .filter(([key]) => !(isAndroid && key === 'contextMenu'))
+        .map(([key, value]) => (
+          <div className="flex items-center mb-3" key={key}>
+            <input
+              onChange={() =>
+                setOptions({
+                  ...options,
+                  autofill: { ...options.autofill, [key]: !value },
+                })
+              }
+              checked={value}
+              id={`checkbox-${key}`}
+              type="checkbox"
+              name={`checkbox-${key}`}
+              className="cursor-pointer w-4 h-4 accent-gray-900 hover:accent-gray-500"
+            />
+            <label
+              htmlFor={`checkbox-${key}`}
+              className="cursor-pointer ml-2 text-gray-900"
+            >
+              {startCase(key)}
+            </label>
+          </div>
+        ))}
     </form>
   );
 };

@@ -41,8 +41,12 @@ export const sendMessageToTab = async (
   if (tab === undefined) {
     [tab] = await browser.tabs.query({
       active: true,
-      lastFocusedWindow: true,
+      currentWindow: true,
     });
+    // Firefox for Android can omit currentWindow; fall back to any active tab.
+    if (tab === undefined) {
+      [tab] = await browser.tabs.query({ active: true });
+    }
   }
 
   if (tab?.id !== undefined) {

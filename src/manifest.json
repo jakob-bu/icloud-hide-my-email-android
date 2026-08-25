@@ -5,7 +5,8 @@
   "background": { "service_worker": "background.bundle.js" },
   "action": {
     "default_popup": "popup.html",
-    "default_icon": "icon-32.png"
+    "default_icon": "icon-32.png",
+    "default_title": "iCloud Hide My Email"
   },
   "content_scripts": [
     {

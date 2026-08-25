@@ -7,6 +7,7 @@ import {
   faWarning,
 } from '@fortawesome/free-solid-svg-icons';
 import { isFirefox } from '../../browserUtils';
+import { useIsAndroid } from '../../hooks';
 
 const Notice = (props: {
   title: string;
@@ -38,6 +39,8 @@ const Notice = (props: {
 };
 
 const SignInInstructions = () => {
+  const isAndroid = useIsAndroid();
+
   return (
     <div className="space-y-4">
       <div>
@@ -67,7 +70,18 @@ const SignInInstructions = () => {
           <span className="font-semibold">HideMyEmail</span> address! ✨
         </p>
       </div>
-      {isFirefox && (
+      {isFirefox && isAndroid && (
+        <Notice title="Using Firefox for Android?" isAlert>
+          <p>
+            Open the extension from the browser menu under{' '}
+            <span className="font-semibold">Add-ons</span>. The pop-up opens as
+            a full-screen overlay. Autofill works via the button that appears
+            when you focus an email field. Long-press / context menus are not
+            available on Android.
+          </p>
+        </Notice>
+      )}
+      {isFirefox && !isAndroid && (
         <Notice title="Using Firefox Multi-Account Containers?" isAlert>
           <p>
             The extension won&apos;t work if you log-in to icloud.com from a tab
@@ -134,6 +148,8 @@ const AutofillableDemoInput = (props: {
 };
 
 const UsageInstructions = () => {
+  const isAndroid = useIsAndroid();
+
   return (
     <div className="space-y-4">
       <div className="space-y-2">
@@ -148,9 +164,10 @@ const UsageInstructions = () => {
             pop-up UI
           </span>
           . The extension will automatically detect email input fields and
-          prompt you to autofill new addresses! Alternatively, you can
-          right-click on any text input field and select the menu item of the
-          extension.
+          prompt you to autofill new addresses
+          {isAndroid
+            ? '.'
+            : '! Alternatively, you can right-click on any text input field and select the menu item of the extension.'}
         </p>
       </div>
       <div className="space-y-2">
@@ -166,15 +183,17 @@ const UsageInstructions = () => {
                 placeholder: 'Click (focus) on this field',
               }}
             />
-            <AutofillableDemoInput
-              label="Autofill via right-click context menu"
-              inputAttributes={{
-                id: 'autofill-by-right-click',
-                type: 'text',
-                placeholder:
-                  'Right click on this field and select the menu item of the extension',
-              }}
-            />
+            {!isAndroid && (
+              <AutofillableDemoInput
+                label="Autofill via right-click context menu"
+                inputAttributes={{
+                  id: 'autofill-by-right-click',
+                  type: 'text',
+                  placeholder:
+                    'Right click on this field and select the menu item of the extension',
+                }}
+              />
+            )}
           </form>
         </div>
       </div>

@@ -5,9 +5,12 @@
 [Hide My Email](https://support.apple.com/en-us/HT210425) is a premium privacy service of iCloud. Safari offers a native integration with Hide My Email, whereby users are prompted to generate a Hide My Email address upon registration to any website. This extension aims to bring a similar UX into a wider variety of browsers. In particular, it has been explicitly tested to work on:
 
 - [Chrome](https://chrome.google.com/webstore/detail/icloud-hide-my-email/omiaekblhgfopjkjnenhahfgcgnbohlk)
-- [Firefox](https://addons.mozilla.org/en-US/firefox/addon/icloud-hide-my-email/)
+- [Firefox](https://addons.mozilla.org/en-US/firefox/addon/icloud-hide-my-email/) (desktop)
+- [Firefox for Android](https://addons.mozilla.org/en-US/firefox/addon/icloud-hide-my-email/) and forks such as [IronFox](https://gitlab.com/ironfox-oss/IronFox)
 - [Brave](https://chrome.google.com/webstore/detail/icloud-hide-my-email/omiaekblhgfopjkjnenhahfgcgnbohlk)
 - Microsoft Edge
+
+Firefox for Android (including IronFox) requires the add-on to declare `browser_specific_settings.gecko_android` so that [addons.mozilla.org](https://addons.mozilla.org/) lists it as compatible. On IronFox, also enable **Settings → Advanced → Allow installation of add-ons** before installing from AMO. The toolbar button is opened from the browser menu under **Add-ons**; context-menu autofill is not available on Android.
 
 Note that the extension _should_ work on any browser that implements the [extension API](https://developer.chrome.com/docs/extensions/reference/) supported by Chromium-based browsers.
 

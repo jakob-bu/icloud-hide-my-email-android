@@ -12,7 +12,7 @@ import ICloudClient, {
   HmeEmail,
 } from '../../iCloudClient';
 import './Popup.css';
-import { useBrowserStorageState } from '../../hooks';
+import { useBrowserStorageState, useIsAndroid } from '../../hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRefresh,
@@ -54,12 +54,13 @@ import {
   CONTEXT_MENU_ITEM_ID,
   SIGNED_OUT_CTA_COPY,
 } from '../Background/constants';
-import { isFirefox } from '../../browserUtils';
+import { isFirefox, supportsContextMenus } from '../../browserUtils';
 
 type TransitionCallback<T extends PopupAction> = (action: T) => void;
 
 const SignInInstructions = () => {
   const userguideUrl = browser.runtime.getURL('userguide.html');
+  const isAndroid = useIsAndroid();
 
   return (
     <TitledComponent title="Hide My Email" subtitle="Sign in to iCloud">
@@ -93,7 +94,22 @@ const SignInInstructions = () => {
             <span className="font-semibold">Keep me signed in</span> box
           </div>
         </div>
-        {isFirefox && (
+        {isFirefox && isAndroid && (
+          <div
+            className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+            role="alert"
+          >
+            <FontAwesomeIcon icon={faFirefoxBrowser} className="mr-2 mt-1" />
+            <span className="sr-only">Info</span>
+            <div>
+              On Firefox for Android, open this pop-up from the browser menu
+              under <span className="font-semibold">Add-ons</span>. Autofill
+              uses the button on email fields; long-press context menus are not
+              supported.
+            </div>
+          </div>
+        )}
+        {isFirefox && !isAndroid && (
           <div
             className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
             role="alert"
@@ -200,6 +216,10 @@ const FooterButton = (
 };
 
 async function performDeauthSideEffects(): Promise<void> {
+  if (!supportsContextMenus) {
+    return;
+  }
+
   await browser.contextMenus
     .update(CONTEXT_MENU_ITEM_ID, {
       title: SIGNED_OUT_CTA_COPY,
@@ -283,7 +303,7 @@ const HmeGenerator = (props: {
     const getTabHost = async () => {
       const [tab] = await browser.tabs.query({
         active: true,
-        lastFocusedWindow: true,
+        currentWindow: true,
       });
       const tabUrl = tab?.url;
       if (tabUrl !== undefined) {
