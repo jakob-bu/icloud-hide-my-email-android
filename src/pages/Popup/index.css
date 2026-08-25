@@ -28,10 +28,24 @@
   }
 }
 
+html {
+  height: 100%;
+}
+
 html,
 body {
   width: 420px;
   max-width: 100%;
   min-height: 100%;
-  margin: 0;
+  margin: 0 auto;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 420px) {
+  html,
+  body {
+    width: 100%;
+  }
 }

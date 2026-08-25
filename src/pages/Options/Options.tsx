@@ -195,7 +195,7 @@ const AutofillForm = () => {
 
 const Options = () => {
   return (
-    <div className="w-9/12 m-auto my-3">
+    <div className="w-full max-w-3xl mx-auto px-4 py-3">
       <TitledComponent title="Hide My Email" subtitle="Settings">
         <div>
           <h3 className="font-bold text-lg mb-3">Disclaimer</h3>

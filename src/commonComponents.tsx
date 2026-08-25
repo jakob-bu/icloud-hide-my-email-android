@@ -25,10 +25,10 @@ export const LoadingButton = (
   const { loading, disabled, ...btnHtmlAttrs } = props;
 
   const defaultClassName =
-    'w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center';
+    'w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center inline-flex items-center';
 
   const diabledClassName =
-    'w-full justify-center text-white bg-gray-400 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center';
+    'w-full justify-center text-white bg-gray-400 font-medium rounded-lg px-5 py-2.5 text-center inline-flex items-center';
 
   const btnClassName = disabled ? diabledClassName : defaultClassName;
 
@@ -70,7 +70,9 @@ export const TitledComponent = (props: {
     <div className="text-base space-y-3">
       <div className="text-center">
         <h1 className="text-3xl font-bold text-gray-900">{props.title}</h1>
-        <h2 className="font-medium text-gray-400">{props.subtitle}</h2>
+        <h2 className="font-medium text-gray-400 break-words px-2">
+          {props.subtitle}
+        </h2>
       </div>
       {children?.map((child, key) => {
         return (

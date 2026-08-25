@@ -14,6 +14,13 @@ export const supportsNotifications =
   typeof browser.notifications?.create === 'function';
 
 export const getIsAndroid = async (): Promise<boolean> => {
-  const { os } = await browser.runtime.getPlatformInfo();
-  return os === 'android';
+  try {
+    const { os } = await browser.runtime.getPlatformInfo();
+    if (os === 'android') {
+      return true;
+    }
+  } catch {
+    // getPlatformInfo is unavailable outside an extension context
+  }
+  return /Android/i.test(navigator.userAgent);
 };

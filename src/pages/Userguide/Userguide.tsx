@@ -70,7 +70,7 @@ const SignInInstructions = () => {
           <span className="font-semibold">HideMyEmail</span> address! ✨
         </p>
       </div>
-      {isFirefox && isAndroid && (
+      {isAndroid && (
         <Notice title="Using Firefox for Android?" isAlert>
           <p>
             Open the extension from the browser menu under{' '}
@@ -271,7 +271,7 @@ const TechnicalOverview = () => {
 
 const Userguide = () => {
   return (
-    <div className="w-9/12 m-auto mt-3 mb-24">
+    <div className="w-full max-w-3xl mx-auto px-4 mt-3 mb-24">
       <TitledComponent title="Hide My Email" subtitle="Quickstart guide">
         <div>
           <h3 className="font-bold text-lg mb-3">Sign-in to iCloud</h3>
