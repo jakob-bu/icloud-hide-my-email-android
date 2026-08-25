@@ -12,7 +12,7 @@ import ICloudClient, {
   HmeEmail,
 } from '../../iCloudClient';
 import './Popup.css';
-import { useBrowserStorageState } from '../../hooks';
+import { useBrowserStorageState, useIsAndroid } from '../../hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRefresh,
@@ -54,12 +54,13 @@ import {
   CONTEXT_MENU_ITEM_ID,
   SIGNED_OUT_CTA_COPY,
 } from '../Background/constants';
-import { isFirefox } from '../../browserUtils';
+import { isFirefox, supportsContextMenus } from '../../browserUtils';
 
 type TransitionCallback<T extends PopupAction> = (action: T) => void;
 
 const SignInInstructions = () => {
   const userguideUrl = browser.runtime.getURL('userguide.html');
+  const isAndroid = useIsAndroid();
 
   return (
     <TitledComponent title="Hide My Email" subtitle="Sign in to iCloud">
@@ -93,7 +94,22 @@ const SignInInstructions = () => {
             <span className="font-semibold">Keep me signed in</span> box
           </div>
         </div>
-        {isFirefox && (
+        {isAndroid && (
+          <div
+            className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+            role="alert"
+          >
+            <FontAwesomeIcon icon={faFirefoxBrowser} className="mr-2 mt-1" />
+            <span className="sr-only">Info</span>
+            <div>
+              On Firefox for Android, open this pop-up from the browser menu
+              under <span className="font-semibold">Add-ons</span>. Autofill
+              uses the button on email fields; long-press context menus are not
+              supported.
+            </div>
+          </div>
+        )}
+        {isFirefox && !isAndroid && (
           <div
             className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
             role="alert"
@@ -113,12 +129,12 @@ const SignInInstructions = () => {
             </div>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
           <a
             href={userguideUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
+            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-3 py-2.5 text-center inline-flex items-center"
             aria-label="Help"
           >
             <FontAwesomeIcon icon={faQuestionCircle} className="mr-1" />
@@ -128,7 +144,7 @@ const SignInInstructions = () => {
             href="https://icloud.com"
             target="_blank"
             rel="noreferrer"
-            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
+            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-3 py-2.5 text-center inline-flex items-center"
             aria-label="Go to iCloud.com"
           >
             <FontAwesomeIcon icon={faExternalLink} className="mr-1" /> Go to
@@ -150,7 +166,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
   };
 
   const btnClassName =
-    'focus:outline-hidden text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 block w-full';
+    'focus:outline-hidden text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-2 py-2.5 block w-full';
 
   return (
     <div
@@ -160,7 +176,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
       <p>
         <strong>{props.hme.hme}</strong> has successfully been reserved!
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
         <button
           type="button"
           className={btnClassName}
@@ -200,6 +216,10 @@ const FooterButton = (
 };
 
 async function performDeauthSideEffects(): Promise<void> {
+  if (!supportsContextMenus) {
+    return;
+  }
+
   await browser.contextMenus
     .update(CONTEXT_MENU_ITEM_ID, {
       title: SIGNED_OUT_CTA_COPY,
@@ -283,7 +303,7 @@ const HmeGenerator = (props: {
     const getTabHost = async () => {
       const [tab] = await browser.tabs.query({
         active: true,
-        lastFocusedWindow: true,
+        currentWindow: true,
       });
       const tabUrl = tab?.url;
       if (tabUrl !== undefined) {
@@ -344,7 +364,7 @@ const HmeGenerator = (props: {
     >
       <div className="text-center space-y-1">
         <div>
-          <span className="text-2xl">
+          <span className="text-2xl break-all">
             <button className="mr-2" onClick={onEmailRefreshClick}>
               <FontAwesomeIcon
                 className="text-sky-400 hover:text-sky-500 align-text-bottom"
@@ -688,12 +708,12 @@ const HmeManager = (props: {
     );
 
     return (
-      <div className="grid grid-cols-2" style={{ height: 398 }}>
-        <div className="overflow-y-auto text-sm rounded-l-md border border-gray-200">
+      <div className="grid grid-cols-1 min-[400px]:grid-cols-2 min-h-[398px]">
+        <div className="overflow-y-auto text-sm min-w-0 rounded-t-md min-[400px]:rounded-tr-none min-[400px]:rounded-l-md border border-gray-200">
           <div className="sticky top-0 border-b">{searchBox}</div>
           {hmeEmails.length === 0 && searchPrompt ? noSearchResult : labelList}
         </div>
-        <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
+        <div className="overflow-y-auto p-2 min-w-0 rounded-b-md min-[400px]:rounded-bl-none min-[400px]:rounded-r-md border border-t-0 min-[400px]:border-t min-[400px]:border-l-0 border-gray-200">
           {selectedHmeEmail && (
             <HmeDetails
               client={props.client}
@@ -835,7 +855,7 @@ const Popup = () => {
   ]);
 
   return (
-    <div className="min-h-full flex items-center justify-center p-4">
+    <div className="min-h-full flex items-start justify-center p-4">
       <div className="max-w-md w-full">
         {isStateLoading || !clientAuthStateSynced ? (
           <Spinner />

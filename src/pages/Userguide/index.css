@@ -24,3 +24,25 @@
     cursor: pointer;
   }
 }
+
+html,
+body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.github-fork-ribbon {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .github-fork-ribbon {
+    display: block;
+  }
+}

@@ -26,7 +26,11 @@ import {
   SIGNED_IN_CTA_COPY,
   SIGNED_OUT_CTA_COPY,
 } from './constants';
-import { isFirefox } from '../../browserUtils';
+import {
+  isFirefox,
+  supportsContextMenus,
+  supportsNotifications,
+} from '../../browserUtils';
 
 const constructClient = async (): Promise<ICloudClient> => {
   const clientState = await getBrowserStorageValue('clientState');
@@ -42,6 +46,10 @@ const constructClient = async (): Promise<ICloudClient> => {
 const performDeauthSideEffects = () => {
   setBrowserStorageValue('popupState', DEFAULT_STORE.popupState);
   setBrowserStorageValue('clientState', DEFAULT_STORE.clientState);
+
+  if (!supportsContextMenus) {
+    return;
+  }
 
   browser.contextMenus
     .update(CONTEXT_MENU_ITEM_ID, {
@@ -62,14 +70,16 @@ const performAuthSideEffects = (
     webservices: client.webservices,
   });
 
-  browser.contextMenus
-    .update(CONTEXT_MENU_ITEM_ID, {
-      title: SIGNED_IN_CTA_COPY,
-      enabled: true,
-    })
-    .catch(console.debug);
+  if (supportsContextMenus) {
+    browser.contextMenus
+      .update(CONTEXT_MENU_ITEM_ID, {
+        title: SIGNED_IN_CTA_COPY,
+        enabled: true,
+      })
+      .catch(console.debug);
+  }
 
-  if (notification) {
+  if (notification && supportsNotifications) {
     browser.notifications
       .create({
         type: 'basic',
@@ -162,6 +172,10 @@ browser.runtime.onMessage.addListener(async (uncastedMessage: unknown) => {
 // ===== Context menu =====
 
 const setupContextMenu = async () => {
+  if (!supportsContextMenus) {
+    return;
+  }
+
   const options =
     (await getBrowserStorageValue('iCloudHmeOptions')) ||
     DEFAULT_STORE.iCloudHmeOptions;
@@ -220,6 +234,10 @@ browser.storage.onChanged.addListener((changes, namespace) => {
     return;
   }
 
+  if (!supportsContextMenus) {
+    return;
+  }
+
   browser.contextMenus
     .update(CONTEXT_MENU_ITEM_ID, {
       visible: newValue?.autofill.contextMenu,
@@ -228,56 +246,58 @@ browser.storage.onChanged.addListener((changes, namespace) => {
 });
 
 // Upon clicking on the context menu item, we generate an email, reserve it, and emit it back to the content script
-browser.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== CONTEXT_MENU_ITEM_ID) {
-    return;
-  }
+if (supportsContextMenus) {
+  browser.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (info.menuItemId !== CONTEXT_MENU_ITEM_ID) {
+      return;
+    }
 
-  sendMessageToTab(
-    MessageType.ActiveInputElementWrite,
-    { text: LOADING_COPY } as ActiveInputElementWriteData,
-    tab
-  );
-
-  const serializedUrl = info.pageUrl || tab?.url;
-  const hostname = serializedUrl ? new URL(serializedUrl).hostname : '';
-
-  const client = await constructClient();
-  const isClientAuthenticated = await client.isAuthenticated();
-
-  if (!isClientAuthenticated) {
     sendMessageToTab(
       MessageType.ActiveInputElementWrite,
-      {
-        text: SIGNED_OUT_CTA_COPY,
-        copyToClipboard: false,
-      } as ActiveInputElementWriteData,
+      { text: LOADING_COPY } as ActiveInputElementWriteData,
       tab
     );
-    performDeauthSideEffects();
-    return;
-  }
 
-  try {
-    const pms = new PremiumMailSettings(client);
-    const hme = await pms.generateHme();
-    await pms.reserveHme(hme, hostname);
-    await sendMessageToTab(
-      MessageType.ActiveInputElementWrite,
-      { text: hme, copyToClipboard: true } as ActiveInputElementWriteData,
-      tab
-    );
-  } catch (e) {
-    sendMessageToTab(
-      MessageType.ActiveInputElementWrite,
-      {
-        text: e.toString(),
-        copyToClipboard: false,
-      } as ActiveInputElementWriteData,
-      tab
-    );
-  }
-});
+    const serializedUrl = info.pageUrl || tab?.url;
+    const hostname = serializedUrl ? new URL(serializedUrl).hostname : '';
+
+    const client = await constructClient();
+    const isClientAuthenticated = await client.isAuthenticated();
+
+    if (!isClientAuthenticated) {
+      sendMessageToTab(
+        MessageType.ActiveInputElementWrite,
+        {
+          text: SIGNED_OUT_CTA_COPY,
+          copyToClipboard: false,
+        } as ActiveInputElementWriteData,
+        tab
+      );
+      performDeauthSideEffects();
+      return;
+    }
+
+    try {
+      const pms = new PremiumMailSettings(client);
+      const hme = await pms.generateHme();
+      await pms.reserveHme(hme, hostname);
+      await sendMessageToTab(
+        MessageType.ActiveInputElementWrite,
+        { text: hme, copyToClipboard: true } as ActiveInputElementWriteData,
+        tab
+      );
+    } catch (e) {
+      sendMessageToTab(
+        MessageType.ActiveInputElementWrite,
+        {
+          text: e.toString(),
+          copyToClipboard: false,
+        } as ActiveInputElementWriteData,
+        tab
+      );
+    }
+  });
+}
 
 // ===== Non-blocking webrequest listeners (used for syncing the authentication state of the user) =====
 
@@ -351,14 +371,15 @@ browser.runtime.onInstalled.addListener(
     const userguideUrl = browser.runtime.getURL('userguide.html');
 
     if (details.reason === 'install') {
-      chrome.tabs.create({ url: userguideUrl }).then(console.debug);
+      browser.tabs.create({ url: userguideUrl }).then(console.debug);
     }
   }
 );
 
 // On Firefox the context menu state is not persisted across browser restarts, meaning that the menu item
 // will disappear once the user quits their browser. Hence on Firefox, we create the context
-// menu item each time the background script is loaded.
+// menu item each time the background script is loaded. Firefox for Android has no contextMenus
+// API, so this is a no-op there.
 if (isFirefox) {
   setupContextMenu();
 }

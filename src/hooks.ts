@@ -11,6 +11,7 @@ import {
   setBrowserStorageValue,
   Store,
 } from './storage';
+import { getIsAndroid } from './browserUtils';
 
 export function useBrowserStorageState<K extends keyof Store>(
   key: K,
@@ -47,4 +48,14 @@ export function useBrowserStorageState<K extends keyof Store>(
   );
 
   return [state, setBrowserStorageState, isLoading];
+}
+
+export function useIsAndroid(): boolean {
+  const [isAndroid, setIsAndroid] = useState(false);
+
+  useEffect(() => {
+    getIsAndroid().then(setIsAndroid).catch(console.error);
+  }, []);
+
+  return isAndroid;
 }
