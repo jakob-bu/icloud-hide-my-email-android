@@ -855,7 +855,7 @@ const Popup = () => {
   ]);
 
   return (
-    <div className="min-h-full flex items-center justify-center p-4">
+    <div className="min-h-full flex items-start justify-center p-4">
       <div className="max-w-md w-full">
         {isStateLoading || !clientAuthStateSynced ? (
           <Spinner />
